@@ -1,7 +1,7 @@
 import pyxel as px
 import os
 
-px.init(112, 112, title="So<croa>ban")
+px.init(112, 144, title="So<croa>ban")
 
 #Création de la classe App qui contient les méthodes pour dessiner et mettre à jour le jeu
 class App:
@@ -13,11 +13,12 @@ class App:
         with open(os.path.join(dossier, "level.txt"), "r") as f:
             self.level = [line for line in f]
         px.load("my_resource.pyxres")
-        #Initialisation des positions du joueur, des boîtes et des cibles
+        #Initialisation des positions du joueur, des boîtes et des cibles et du nombre de mouvements
         self.player_x = None
         self.player_y = None
         self.boxes = []
         self.targets = []
+        self.moves = 0
         #Récupération des positions du joueur, des boîtes et des cibles à partir du niveau
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
@@ -41,7 +42,16 @@ class App:
 
     #Méthode pour dessiner le jeu
     def draw(self):
-        px.cls(12)
+        px.cls(1)
+        px.text(64, 117, f"Moves: {self.moves}", 10)
+        px.text(4, 117, "Sokoban", 6)
+        px.line(4, 124, 108, 124, 12)
+        px.text(4, 127, "Move: Arrows", 12)
+        px.text(4, 137, "Restart: R", 12)
+        px.text(64, 137, "Exit: esc", 12)
+        if self.check_win():
+            px.text(64, 127, "You win!", 10)
+
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
                 if char == "#":
@@ -70,9 +80,11 @@ class App:
                     self.boxes.remove((self.player_x + 1, self.player_y))
                     self.boxes.append((self.player_x + 2, self.player_y))
                     self.player_x += 1
+                    self.moves += 1
             elif 0 <= self.player_x + 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x + 1] != "#":
                  self.player_x += 1
-            
+                 self.moves += 1
+                
 
         elif px.btnp(px.KEY_LEFT):
             if (self.player_x - 1, self.player_y) in self.boxes:
@@ -82,8 +94,10 @@ class App:
                     self.boxes.remove((self.player_x - 1, self.player_y))
                     self.boxes.append((self.player_x - 2, self.player_y))
                     self.player_x -= 1
+                    self.moves += 1
             elif 0 <= self.player_x - 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x - 1] != "#":
                 self.player_x -= 1
+                self.moves += 1
 
         elif px.btnp(px.KEY_UP):
             if (self.player_x, self.player_y - 1) in self.boxes:
@@ -93,8 +107,10 @@ class App:
                     self.boxes.remove((self.player_x, self.player_y - 1))
                     self.boxes.append((self.player_x, self.player_y - 2))
                     self.player_y -= 1
+                    self.moves += 1
             elif 0 <= self.player_y - 1 < len(self.level) and self.level[self.player_y - 1][self.player_x] != "#":
                 self.player_y -= 1
+                self.moves += 1
 
         elif px.btnp(px.KEY_DOWN):
             if (self.player_x, self.player_y + 1) in self.boxes:
@@ -103,10 +119,13 @@ class App:
                     print("Moving box!")
                     self.boxes.remove((self.player_x, self.player_y + 1))
                     self.boxes.append((self.player_x, self.player_y + 2))
+                    self.moves += 1
                     self.player_y += 1
-                    
             elif 0 <= self.player_y + 1 < len(self.level) and self.level[self.player_y + 1][self.player_x] != "#":
                 self.player_y += 1
+                self.moves += 1
+
+
         #Vérification si le joueur a gagné après chaque mise à jour
         if self.check_win()==True:
             print("You win!")
