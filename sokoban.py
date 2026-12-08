@@ -1,50 +1,123 @@
 import pyxel as px
 import os
 
-px.init(112, 112, title="Sokoban")
+px.init(112, 112, title="So<croa>ban")
 
+#Création de la classe App qui contient les méthodes pour dessiner et mettre à jour le jeu
 class App:
     size = 16
+    #Initialisation de la classe App
     def __init__(self):
+        #Chargement du niveau à partir d'un fichier texte
         dossier = os.path.dirname(__file__)
         with open(os.path.join(dossier, "level.txt"), "r") as f:
             self.level = [line for line in f]
         px.load("my_resource.pyxres")
+        #Initialisation des positions du joueur, des boîtes et des cibles
         self.player_x = None
         self.player_y = None
+        self.boxes = []
+        self.targets = []
+        #Récupération des positions du joueur, des boîtes et des cibles à partir du niveau
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
-                if char == "@":
+                if char == "$":
+                    self.boxes.append((x, y))
+                elif char == ".":
+                    self.targets.append((x, y))
+                elif char == "@":
                     self.player_x = x
                     self.player_y = y
+        #vérification que le joueur, la cible et la boîte ont été trouvé dans le niveau
+        if self.player_x is None or self.player_y is None:
+            print("Player not found in level!")
+        if not self.boxes:
+            print("No boxes found in level!")
+        if not self.targets:
+            print("No targets found in level!")
+        print(f"Boxes position: {self.boxes}")
         print(f"Player position: ({self.player_x}, {self.player_y})")
+        print(f"Targets position: {self.targets}")
 
-
+    #Méthode pour dessiner le jeu
     def draw(self):
-        px.cls(1)
+        px.cls(12)
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
                 if char == "#":
                     px.blt(x * self.size, y * self.size, 0, 0, 0, 16, 16, colkey=0)
-                elif char == ".":
-                    px.blt(x * self.size, y * self.size, 0, 48, 0, 16, 16, colkey=0)
-                elif char == "$":
-                    px.blt(x * self.size, y * self.size, 0, 32, 0, 16, 16, colkey=0)
-        px.blt(self.player_x * self.size, self.player_y * self.size, 0, 16, 0, 16, 16, colkey=0)
-        
-    def update(self):
-        if px.btnp(px.KEY_RIGHT):
-            if 0 <= self.player_x + 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x + 1] != "#":
-                self.player_x += 1
-        elif px.btnp(px.KEY_LEFT):
-            if 0 <= self.player_x - 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x - 1] != "#":
-                self.player_x -= 1
-        elif px.btnp(px.KEY_UP):
-            if 0 <= self.player_y - 1 < len(self.level) and self.level[self.player_y - 1][self.player_x] != "#":
-                self.player_y -= 1
-        elif px.btnp(px.KEY_DOWN):
-            if 0 <= self.player_y + 1 < len(self.level) and self.level[self.player_y + 1][self.player_x] != "#":
-                self.player_y += 1
 
+        for x, y in self.targets:  
+            px.blt(x * self.size, y * self.size, 0, 48, 0, 16, 16, colkey=0)
+
+        for x, y in self.boxes:
+            if (x, y) in self.targets:
+                px.blt(x * self.size, y * self.size, 0, 32, 16, 16, 16, colkey=0)
+            else:
+                px.blt(x * self.size, y * self.size, 0, 32, 0, 16, 16, colkey=0)
+
+        px.blt(self.player_x * self.size, self.player_y * self.size, 0, 16, 16, 16, 16, colkey=0)
+
+    #Méthode pour gerer les entrées du joueur et mettre à jour l'état du jeu
+    def update(self):
+        #Gestion des entrées du joueur pour déplacer le personnage et pousser les boîtes
+        if px.btnp(px.KEY_RIGHT):
+
+            if (self.player_x + 1, self.player_y) in self.boxes:
+                print("Box in the way!")
+                if 0 <= self.player_x + 2 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x + 2] != "#" and (self.player_x + 2, self.player_y) not in self.boxes:
+                    print("Moving box!")
+                    self.boxes.remove((self.player_x + 1, self.player_y))
+                    self.boxes.append((self.player_x + 2, self.player_y))
+                    self.player_x += 1
+            elif 0 <= self.player_x + 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x + 1] != "#":
+                 self.player_x += 1
+            
+
+        elif px.btnp(px.KEY_LEFT):
+            if (self.player_x - 1, self.player_y) in self.boxes:
+                print("Box in the way!")
+                if 0 <= self.player_x - 2 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x - 2] != "#" and (self.player_x - 2, self.player_y) not in self.boxes:
+                    print("Moving box!")
+                    self.boxes.remove((self.player_x - 1, self.player_y))
+                    self.boxes.append((self.player_x - 2, self.player_y))
+                    self.player_x -= 1
+            elif 0 <= self.player_x - 1 < len(self.level[self.player_y]) and self.level[self.player_y][self.player_x - 1] != "#":
+                self.player_x -= 1
+
+        elif px.btnp(px.KEY_UP):
+            if (self.player_x, self.player_y - 1) in self.boxes:
+                print("Box in the way!")
+                if 0 <= self.player_y - 2 < len(self.level) and self.level[self.player_y - 2][self.player_x] != "#" and (self.player_x, self.player_y - 2) not in self.boxes:
+                    print("Moving box!")
+                    self.boxes.remove((self.player_x, self.player_y - 1))
+                    self.boxes.append((self.player_x, self.player_y - 2))
+                    self.player_y -= 1
+            elif 0 <= self.player_y - 1 < len(self.level) and self.level[self.player_y - 1][self.player_x] != "#":
+                self.player_y -= 1
+
+        elif px.btnp(px.KEY_DOWN):
+            if (self.player_x, self.player_y + 1) in self.boxes:
+                print("Box in the way!")
+                if 0 <= self.player_y + 2 < len(self.level) and self.level[self.player_y + 2][self.player_x] != "#" and (self.player_x, self.player_y + 2) not in self.boxes:
+                    print("Moving box!")
+                    self.boxes.remove((self.player_x, self.player_y + 1))
+                    self.boxes.append((self.player_x, self.player_y + 2))
+                    self.player_y += 1
+                    
+            elif 0 <= self.player_y + 1 < len(self.level) and self.level[self.player_y + 1][self.player_x] != "#":
+                self.player_y += 1
+        #Vérification si le joueur a gagné après chaque mise à jour
+        if self.check_win()==True:
+            print("You win!")
+
+    #Méthode pour vérifier si le joueur a gagné
+    def check_win(self):
+        for target in self.targets:
+            if target not in self.boxes:
+                return False
+        return True
+
+#Initialisation de l'application et lancement de la boucle principale
 app = App()
 px.run(app.update, app.draw)
