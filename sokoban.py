@@ -10,20 +10,26 @@ class App:
     #Initialisation de la classe App
     def __init__(self):
 
-        #Chargement du niveau depuis le fichier level.txt
-        dossier=os.path.dirname(__file__)
-        with open(os.path.join(dossier, "level.txt"), "r") as f:
-            self.level=[line for line in f]
+        #Chargement des niveaux depuis les fichiers texte
         px.load("my_resource.pyxres")
+        self.levels = ["level1.txt"]
+        self.current_level = 0 
+        self.load_level()
+        self.game_over=False
 
-        #Initialisation des positions du joueur, des caisses, des cibles et du nombre de mouvements
+    #Méthode pour charger le niveau et initialiser les positions du joueur, des caisses et des cibles
+    def load_level(self):
+
+        dossier=os.path.dirname(__file__)
+        with open(os.path.join(dossier, "levels/", self.levels[self.current_level]), "r") as f:
+            self.level=[line for line in f]
+
         self.player_x=None
         self.player_y=None
         self.boxes=[]
         self.targets=[]
         self.moves=0
 
-        #Récupération des positions du joueur, des caisses et des cibles avec level.txt
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
                 if char=="@":
@@ -33,11 +39,6 @@ class App:
                     self.boxes.append((x, y))
                 elif char==".":
                     self.targets.append((x, y))
-
-        #Affichage des positions du joueur, des caisses et des cibles dans le terminal
-        print(f"Player position x:{self.player_x} position y:{self.player_y}")
-        print(f"Box position:{self.boxes}")
-        print(f"Target position:{self.targets}")
 
     #Méthode draw pour dessiner le jeu
     def draw(self):
@@ -51,6 +52,12 @@ class App:
         
         if self.check_win():
             px.text(64, 127, "You win!", 10)
+
+        if self.game_over:
+            px.cls(1)
+            px.text(17, 60, "All levels completed.", 10)
+            px.text(20, 80, "Press R to restart.", 7)
+            return
 
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
@@ -127,6 +134,22 @@ class App:
         #Vérification de la victoire après chaque mouvement
         if self.check_win()==True:
             print("You win!")
+            if self.current_level < len(self.levels) - 1:
+                self.current_level += 1
+                self.load_level()
+            else:
+                self.game_over=True
+
+        #Gestion de la touche R pour recommencer le niveau
+        if px.btnp(px.KEY_R):
+            self.load_level()
+
+
+        if self.game_over and px.btnp(px.KEY_R):
+            self.current_level = 0
+            self.load_level()
+            self.game_over=False
+            self.moves=0
 
     #Méthode pour vérifier si le joueur a gagné   
     def check_win(self):
