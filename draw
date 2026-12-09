@@ -1,0 +1,50 @@
+import pyxel as px
+
+px.init(160, 144, title="Le peintre")
+
+
+class App:
+    size = 16
+
+    def __init__(self):
+        self.cursor_x = 0
+        self.cursor_y = 0
+        self.painted = []
+
+    def update(self):
+        if px.btnp(px.KEY_RIGHT):
+            self.cursor_x += 1
+
+        elif px.btnp(px.KEY_LEFT):
+            self.cursor_x -= 1
+
+        elif px.btnp(px.KEY_UP):
+            self.cursor_y -= 1
+
+        elif px.btnp(px.KEY_DOWN):
+            self.cursor_y += 1
+
+        if px.btnp(px.KEY_SPACE):
+            position = (self.cursor_x, self.cursor_y)
+
+            if position in self.painted:
+                self.painted.remove(position)
+            else:
+                self.painted.append(position)
+        if px.btnp(px.KEY_C):
+            self.painted.clear()
+
+    def draw(self):
+        px.cls(1)
+        for y in range(8):
+            for x in range(10):
+                px.rectb(x * self.size,y * self.size + 16,self.size, self.size, 5)
+        for x, y in self.painted:
+            px.rect(x * self.size + 1,y * self.size + 17,14, 14, 9)
+
+        px.rectb(self.cursor_x * self.size + 1, self.cursor_y * self.size + 17, 14, 14, 7)
+        px.text(4, 5, f"Cases peintes : {len(self.painted)}", 7)
+
+
+app = App()
+px.run(app.update, app.draw)

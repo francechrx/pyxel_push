@@ -9,10 +9,16 @@ class App:
     #Initialisation de la classe App
     def __init__(self):
         #Chargement du niveau à partir d'un fichier texte
-        dossier = os.path.dirname(__file__)
-        with open(os.path.join(dossier, "level.txt"), "r") as f:
-            self.level = [line for line in f]
         px.load("my_resource.pyxres")
+        self.levels = ["level1.txt"]
+        self.current_level = 0
+        self.load_level()
+        self.game_over = False
+
+    def load_level(self):
+        dossier = os.path.dirname(__file__)
+        with open(os.path.join(dossier,"levels/", self.levels[self.current_level]), "r") as f:
+            self.level = [line for line in f]
         #Initialisation des positions du joueur, des boîtes et des cibles et du nombre de mouvements
         self.player_x = None
         self.player_y = None
@@ -29,16 +35,6 @@ class App:
                 elif char == "@":
                     self.player_x = x
                     self.player_y = y
-        #vérification que le joueur, la cible et la boîte ont été trouvé dans le niveau
-        if self.player_x is None or self.player_y is None:
-            print("Player not found in level!")
-        if not self.boxes:
-            print("No boxes found in level!")
-        if not self.targets:
-            print("No targets found in level!")
-        print(f"Boxes position: {self.boxes}")
-        print(f"Player position: ({self.player_x}, {self.player_y})")
-        print(f"Targets position: {self.targets}")
 
     #Méthode pour dessiner le jeu
     def draw(self):
@@ -51,6 +47,13 @@ class App:
         px.text(64, 137, "Exit: esc", 12)
         if self.check_win():
             px.text(64, 127, "You win!", 10)
+
+        if self.game_over:
+            px.cls(1)
+            px.text(40, 60, "You win!", 10)
+            px.text(20, 80, "Press R to restart", 7)
+            return
+
 
         for y, line in enumerate(self.level):
             for x, char in enumerate(line):
@@ -67,6 +70,7 @@ class App:
                 px.blt(x * self.size, y * self.size, 0, 32, 0, 16, 16, colkey=0)
 
         px.blt(self.player_x * self.size, self.player_y * self.size, 0, 16, 16, 16, 16, colkey=0)
+
 
     #Méthode pour gerer les entrées du joueur et mettre à jour l'état du jeu
     def update(self):
@@ -125,10 +129,24 @@ class App:
                 self.player_y += 1
                 self.moves += 1
 
-
         #Vérification si le joueur a gagné après chaque mise à jour
         if self.check_win()==True:
             print("You win!")
+            if self.current_level < len(self.levels) - 1:
+                self.current_level += 1
+                self.load_level()
+            else:
+                self.game_over = True
+
+        if self.game_over and px.btnp(px.KEY_R):
+            self.current_level = 0
+            self.load_level()
+            self.game_over = False
+            self.moves = 0
+            
+
+        if px.btnp(px.KEY_R):
+            self.load_level()
 
     #Méthode pour vérifier si le joueur a gagné
     def check_win(self):
