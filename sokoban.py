@@ -1,5 +1,6 @@
 import pyxel as px
 import os
+import json
 
 px.init(112, 144, title="So<code>ban")
 
@@ -14,8 +15,11 @@ class App:
         self.menu = True
         self.levels = ["level1.txt", "level2.txt", "level3.txt"]
         self.current_level = 0
+        self.best_scores = {}
         self.load_level()
+        self.load_scores()
         self.game_over = False
+
         
     def load_level(self):
         dossier = os.path.dirname(__file__)
@@ -37,6 +41,21 @@ class App:
                 elif char == "@":
                     self.player_x = x
                     self.player_y = y
+
+    def load_scores(self):
+        try:
+            with open("best_scores.json", "r") as f:
+                self.best_scores = json.load(f)
+            scores = {}
+            for key, value in self.best_scores.items():
+                scores[int(key)] = value
+            self.best_scores = scores
+        except FileNotFoundError:
+            self.best_scores = {}
+
+    def save_score(self):
+        with open("best_scores.json", "w") as f:
+            json.dump(self.best_scores, f)
 
     #Méthode pour dessiner le jeu
     def draw(self):
@@ -71,6 +90,9 @@ class App:
             px.cls(1)
             px.text(40, 60, "You win!", 10)
             px.text(20, 80, "Press R to restart", 7)
+            for level, score in self.best_scores.items():
+                px.text(4, 8, "Leaderboard:", 6)
+                px.text(4, 20 + level * 10, f"Level {level + 1}: {score} moves", 6)
             return
 
 
@@ -156,8 +178,12 @@ class App:
                 self.moves += 1
 
         #Vérification si le joueur a gagné après chaque mise à jour
-        if self.check_win()==True:
+        if self.check_win():
             print("You win!")
+            if self.current_level not in self.best_scores or self.moves < self.best_scores[self.current_level]:
+                self.best_scores[self.current_level] = self.moves
+                self.save_score()
+                print(f"New best score for level {self.current_level + 1}: {self.moves} moves")
             if self.current_level < len(self.levels) - 1:
                 self.current_level += 1
                 self.load_level()
