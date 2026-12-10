@@ -10,11 +10,13 @@ class App:
     def __init__(self):
         #Chargement du niveau à partir d'un fichier texte
         px.load("my_resource.pyxres")
-        self.levels = ["level1.txt"]
+        px.playm(0, loop=True)
+        self.menu = True
+        self.levels = ["level1.txt", "level2.txt", "level3.txt"]
         self.current_level = 0
         self.load_level()
         self.game_over = False
-
+        
     def load_level(self):
         dossier = os.path.dirname(__file__)
         with open(os.path.join(dossier,"levels/", self.levels[self.current_level]), "r") as f:
@@ -38,6 +40,22 @@ class App:
 
     #Méthode pour dessiner le jeu
     def draw(self):
+
+        if self.menu:
+            px.cls(1)
+            px.text(35, 32, "So<croa>ban", 10)
+            px.rect(16, 90, 80, 14, 5)
+            px.rectb(16, 90, 80, 14, 12)
+            px.text(34, 95, "Press Enter", 7)
+            px.text(14, 18, "A froggy puzzle game", 6)
+            px.line(20, 43, 92, 43, 12)
+            px.blt(48, 60, 0, 16, 16, 16, 16, colkey=0, scale=2)
+            px.rectb(8, 8, 96, 128, 5)
+            px.text(36, 112, "ESC - Quit", 6)
+            px.text(22, 125, "Theo.C & France.C", 12)
+            return
+
+
         px.cls(1)
         px.text(64, 117, f"Moves: {self.moves}", 10)
         px.text(4, 117, "Sokoban", 6)
@@ -45,6 +63,7 @@ class App:
         px.text(4, 127, "Move: Arrows", 12)
         px.text(4, 137, "Restart: R", 12)
         px.text(64, 137, "Exit: esc", 12)
+
         if self.check_win():
             px.text(64, 127, "You win!", 10)
 
@@ -74,6 +93,13 @@ class App:
 
     #Méthode pour gerer les entrées du joueur et mettre à jour l'état du jeu
     def update(self):
+
+        if self.menu:
+            if px.btnp(px.KEY_RETURN):
+                self.menu = False
+                self.load_level()
+            return
+
         #Gestion des entrées du joueur pour déplacer le personnage et pousser les boîtes
         if px.btnp(px.KEY_RIGHT):
 
@@ -140,6 +166,7 @@ class App:
 
         if self.game_over and px.btnp(px.KEY_R):
             self.current_level = 0
+            self.menu = True
             self.load_level()
             self.game_over = False
             self.moves = 0
