@@ -1,6 +1,6 @@
 # pyxel_push
 
-Voici Notre jeu So<code>ban
+Voici Notre jeu Socodeban
 un petit jeu style sokoban en python utilisant la librairie Pyxel
 déplacements : flèches directionelles 
 recommencer le niveau : R
